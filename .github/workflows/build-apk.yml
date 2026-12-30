@@ -31,50 +31,19 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK, Licenses & Platform 37
-        run: |
-          ANDROID_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=${ANDROID_ROOT}" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=${ANDROID_ROOT}" >> "$GITHUB_ENV"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37 build-tools;37.0.0'
 
+      - name: Configure local.properties & Environment
+        run: |
+          ANDROID_ROOT="${ANDROID_HOME}"
           echo "sdk.dir=${ANDROID_ROOT}" > local.properties
           echo "sdk.dir=${ANDROID_ROOT}" > app/local.properties
           
           if [ ! -f .env ]; then
             cp .env.example .env 2>/dev/null || touch .env
-          fi
-
-          # Berikan izin tulis ke SDK
-          sudo mkdir -p "${ANDROID_ROOT}/licenses" "${ANDROID_ROOT}/platforms" "${ANDROID_ROOT}/build-tools"
-          sudo chown -R $USER:$USER "${ANDROID_ROOT}" 2>/dev/null || true
-          sudo chmod -R 775 "${ANDROID_ROOT}" 2>/dev/null || true
-
-          # Lisensi SDK
-          printf '%s\n' \
-            "24333f8a63b6825ea9c5514f83c2829b004d1fee" \
-            "24333f8a63b1d79430c42799200f350191642c3b" \
-            "84831b9409646a246e4444ffb73cd055ff4e4c8b" \
-            "d56f5187479451eabf01fb78af6dfcb131a6481e" > "${ANDROID_ROOT}/licenses/android-sdk-license"
-          printf '%s\n' "84831b9409646a918e30573bab4c9c91346d8abd" > "${ANDROID_ROOT}/licenses/android-sdk-preview-license"
-
-          # Pastikan platform-tools & platform 37 terpasang
-          SDKMANAGER="$(command -v sdkmanager || find "${ANDROID_ROOT}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
-          if [ -n "${SDKMANAGER}" ] && [ -x "${SDKMANAGER}" ]; then
-            yes | "${SDKMANAGER}" --licenses >/dev/null 2>&1 || true
-            "${SDKMANAGER}" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || \
-            "${SDKMANAGER}" "platform-tools" "platforms;android-37" "build-tools;37.0.0" || true
-          fi
-
-          # Symlink android-37 <-> android-37.0
-          PLATFORMS="${ANDROID_ROOT}/platforms"
-          if [ -d "${PLATFORMS}" ]; then
-            if [ -d "${PLATFORMS}/android-37.0" ] && [ ! -e "${PLATFORMS}/android-37" ]; then
-              ln -sfn "${PLATFORMS}/android-37.0" "${PLATFORMS}/android-37"
-            elif [ -d "${PLATFORMS}/android-37" ] && [ ! -e "${PLATFORMS}/android-37.0" ]; then
-              ln -sfn "${PLATFORMS}/android-37" "${PLATFORMS}/android-37.0"
-            fi
-            echo "Daftar platforms:"
-            ls -la "${PLATFORMS}"
           fi
 
       - name: Prepare Keystore
