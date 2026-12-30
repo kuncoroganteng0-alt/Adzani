@@ -1,0 +1,110 @@
+<resources>
+    <string name="app_name">Adzani</string>
+
+    <!-- Navigation -->
+    <string name="nav_jadwal">Jadwal</string>
+    <string name="nav_kiblat">Kiblat</string>
+    <string name="nav_quran">Al-Quran</string>
+    <string name="nav_panduan">Panduan</string>
+    <string name="nav_tasbih">Tasbih</string>
+    <string name="nav_zakat">Kalkulator Zakat</string>
+    <string name="nav_asmaul_husna">99 Asmaul Husna</string>
+    <string name="nav_dzikir_pagi_petang">Dzikir Pagi Petang</string>
+    <string name="nav_kalender_hijriah">Kalender Hijriah</string>
+    <string name="nav_dzikir_sholat">Wirid Ba\'da Sholat</string>
+    <string name="nav_puasa_qadha">Puasa Sunnah &amp; Qadha</string>
+    <string name="nav_ramadan">Hub Ramadhan</string>
+    <string name="nav_belajar_islam">Belajar Islam</string>
+    <string name="nav_belajar_quran">Belajar Al-Quran</string>
+    <string name="nav_masjid_terdekat">Masjid Terdekat</string>
+    <string name="nav_ayat_pilihan">Ayat &amp; Doa Nabi</string>
+    <string name="nav_target_ibadah">Target Ibadah</string>
+    <string name="nav_kisah_nabi">Kisah 25 Nabi &amp; Rasul</string>
+    <string name="nav_hadis_harian">Hadis Harian</string>
+    <string name="nav_sholawat_jumat">Shalawat &amp; Jum\'at</string>
+    <string name="nav_fidyah">Kalkulator Fidyah</string>
+    <string name="nav_info_aplikasi">Info Aplikasi</string>
+    <string name="nav_profil">Profil</string>
+    <string name="nav_pengaturan">Pengaturan</string>
+    <string name="nav_waktu_sholat">Waktu Sholat Hari Ini</string>
+    <string name="nav_sholat_sunnah">Sholat Sunnah Hari Ini</string>
+
+    <!-- Home / Jadwal -->
+    <string name="label_next_prayer">Menuju Waktu</string>
+    <string name="label_imsakiyah">Jadwal Imsakiyah</string>
+    <string name="label_sunnah_prayers">Sholat Sunnah Hari Ini</string>
+    <string name="label_select_city">Pilih Kota</string>
+    <string name="label_use_gps">Gunakan GPS</string>
+    <string name="label_settings">Pengaturan</string>
+    <string name="label_method_kemenag">Standar Kemenag RI</string>
+    <string name="label_source_offline">Hisab Offline</string>
+    <string name="label_source_online">Kemenag / AlAdhan</string>
+    <string name="label_updating_location">Mencari lokasi GPS...</string>
+    <string name="label_search_city_hint">Cari kota atau provinsi di Indonesia...</string>
+
+    <!-- Kiblat -->
+    <string name="qibla_title">Arah Kiblat</string>
+    <string name="qibla_aligned">Tepat Menghadap Kiblat</string>
+    <string name="qibla_turn_left">Putar ke kiri</string>
+    <string name="qibla_turn_right">Putar ke kanan</string>
+    <string name="qibla_calibration_tip">Gerakkan ponsel membentuk angka 8 bila kompas kurang akurat, dan jauhkan dari benda logam/magnet.</string>
+    <string name="qibla_no_sensor">Sensor kompas tidak tersedia di perangkat ini. Gunakan sudut kiblat di bawah dengan kompas fisik.</string>
+    <string name="qibla_bearing_label">Sudut Kiblat</string>
+    <string name="qibla_distance_label">Jarak ke Ka\'bah</string>
+
+    <!-- Al-Quran -->
+    <string name="quran_title">Al-Quran Digital</string>
+    <string name="quran_subtitle">Terjemahan Kemenag RI</string>
+    <string name="quran_search_hint">Cari surah (contoh: Yasin, Al-Kahfi, 36)</string>
+    <string name="quran_last_read">Terakhir Dibaca</string>
+    <string name="quran_continue_reading">Lanjut Baca</string>
+    <string name="quran_filter_all">Semua</string>
+    <string name="quran_filter_makkiyah">Makkiyah</string>
+    <string name="quran_filter_madaniyah">Madaniyah</string>
+    <string name="quran_filter_bookmark">Bookmark</string>
+    <string name="quran_offline_banner">Menampilkan data offline. Hubungkan internet untuk memuat semua 114 surah dan audio murottal.</string>
+
+    <!-- Panduan -->
+    <string name="guide_title">Tuntunan Ibadah</string>
+    <string name="guide_subtitle">Wudhu, Sholat Wajib &amp; Sunnah, serta Doa</string>
+    <string name="guide_tab_wudhu">Wudhu</string>
+    <string name="guide_tab_wajib">Sholat Wajib</string>
+    <string name="guide_tab_sunnah">Sholat Sunnah</string>
+    <string name="guide_tab_doa">Doa Pilihan</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_adzan_name">Pengingat Adzan &amp; Waktu Sholat</string>
+    <string name="notif_channel_adzan_desc">Notifikasi otomatis dengan audio adzan saat memasuki waktu sholat</string>
+    <string name="notif_channel_reminder_name">Pengingat Pra-Adzan &amp; Sunnah</string>
+    <string name="notif_channel_reminder_desc">Pengingat 10 menit sebelum sholat dengan voice over otomatis</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan Adzan &amp; Hisab</string>
+    <string name="settings_notifications">Notifikasi Otomatis</string>
+    <string name="settings_test_notif">Uji Notifikasi Adzan</string>
+    <string name="settings_test_notif_sent">Notifikasi uji telah dikirim</string>
+    <string name="settings_ihtiyat">Ihtiyat (Pengaman Waktu)</string>
+    <string name="settings_mazhab">Mazhab Waktu Ashar</string>
+    <string name="settings_pre_reminder">Pengingat 10 Menit Sebelum Adzan</string>
+    <string name="settings_grant_notif">Izinkan Notifikasi</string>
+    <string name="settings_exact_alarm_note">Aktifkan izin alarm tepat waktu di pengaturan sistem agar notifikasi adzan selalu akurat.</string>
+    <string name="cd_back">Kembali</string>
+    <string name="cd_bookmark">Tandai ayat</string>
+    <string name="cd_share">Bagikan</string>
+    <string name="cd_copy">Salin</string>
+    <string name="cd_play_audio">Putar murottal</string>
+    <string name="cd_pause_audio">Jeda murottal</string>
+    <string name="cd_location_gps">Perbarui lokasi GPS</string>
+    <string name="cd_settings">Buka pengaturan</string>
+    <string name="cd_qibla_compass">Kompas arah kiblat</string>
+    <string name="cd_calendar">Buka jadwal imsakiyah</string>
+
+    <!-- Splash & Lisensi -->
+    <string name="splash_arabic_title">أَذَانِي</string>
+    <string name="splash_tagline">Jadwal Sholat, Kiblat, Al-Quran &amp; Tuntunan Ibadah</string>
+    <string name="license_section_title">Tentang &amp; Lisensi Aplikasi</string>
+    <string name="license_owner_name">M. Marullahtul Huda</string>
+    <string name="license_badge_text">Lisensi Resmi • M. Marullahtul Huda</string>
+    <string name="license_summary">Hak Cipta © 2026 M. Marullahtul Huda. Seluruh hak cipta dilindungi undang-undang.</string>
+    <string name="license_full_body">Aplikasi Adzani (Jadwal Sholat, Arah Kiblat, Al-Quran Digital, &amp; Tuntunan Ibadah) dikembangkan dan dilisensikan resmi atas nama M. Marullahtul Huda.\n\nLisensi ini mengizinkan penggunaan pribadi, keluarga, dan kemaslahatan umat secara amanah. Dilarang memperjualbelikan atau mengklaim ulang kepemilikan tanpa izin pemegang lisensi.\n\nSumber referensi hisab: Standar Kementerian Agama Republik Indonesia (Kemenag RI). Teks &amp; terjemahan Al-Quran: Kemenag RI.</string>
+</resources>

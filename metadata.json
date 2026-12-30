@@ -1,0 +1,6 @@
+{
+  "name": "Adzani",
+  "description": "Jadwal sholat akurat, pengingat adzan, voice over pengingat sholat, arah kiblat, Al-Quran digital terjemahan Indonesia, imsakiyah, serta tuntunan sholat, wudhu, dan doa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
