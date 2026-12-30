@@ -1,4 +1,4 @@
-name: Buat APK Adzani
+name: Build APK
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       build_type:
-        description: "Pilih jenis APK"
+        description: "Build type (debug or release)"
         required: true
         default: "debug"
         type: choice
@@ -16,41 +16,24 @@ on:
           - debug
           - release
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
     name: Build APK (${{ inputs.build_type || 'debug' }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
 
     steps:
-      - name: 1. Checkout Kode
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: 2. Pasang JDK 21
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: 3. Tambah Swap Memory 4GB
-        run: |
-          echo "Menyiapkan swap space 4GB..."
-          sudo fallocate -l 4G /swapfile 2>/dev/null || sudo dd if=/dev/zero of=/swapfile bs=1M count=4096
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
-          free -h
-
-      - name: 4. Siapkan Konfigurasi & Lisensi Android SDK
+      - name: Set up Android SDK & Accept Licenses
         run: |
           ANDROID_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=${ANDROID_ROOT}" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=${ANDROID_ROOT}" >> "$GITHUB_ENV"
-
           echo "sdk.dir=${ANDROID_ROOT}" > local.properties
           echo "sdk.dir=${ANDROID_ROOT}" > app/local.properties
           
@@ -58,142 +41,59 @@ jobs:
             cp .env.example .env 2>/dev/null || touch .env
           fi
 
-          # Berikan hak akses penuh ke direktori SDK
-          sudo mkdir -p "${ANDROID_ROOT}/licenses" "${ANDROID_ROOT}/platforms" "${ANDROID_ROOT}/build-tools"
-          sudo chown -R $USER:$USER "${ANDROID_ROOT}" 2>/dev/null || true
-          sudo chmod -R 777 "${ANDROID_ROOT}" 2>/dev/null || true
-
-          # Lisensi resmi Android SDK
+          mkdir -p "${ANDROID_ROOT}/licenses"
           printf '%s\n' \
             "24333f8a63b6825ea9c5514f83c2829b004d1fee" \
             "24333f8a63b1d79430c42799200f350191642c3b" \
             "84831b9409646a246e4444ffb73cd055ff4e4c8b" \
             "d56f5187479451eabf01fb78af6dfcb131a6481e" > "${ANDROID_ROOT}/licenses/android-sdk-license"
-          printf '%s\n' "84831b9409646a918e30573bab4c9c91346d8abd" > "${ANDROID_ROOT}/licenses/android-sdk-preview-license"
 
-          # Unduh platform 37 jika belum ada
-          SDKMANAGER="$(command -v sdkmanager || find "${ANDROID_ROOT}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
-          if [ -n "${SDKMANAGER}" ] && [ -x "${SDKMANAGER}" ]; then
-            yes | "${SDKMANAGER}" --licenses >/dev/null 2>&1 || true
-            "${SDKMANAGER}" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || \
-            "${SDKMANAGER}" "platform-tools" "platforms;android-37" "build-tools;37.0.0" || true
-          fi
-
-          # Pastikan platform 37 saling tertaut (android-37 <-> android-37.0)
+          # Symlink android-37 if android-37.0 exists
           PLATFORMS="${ANDROID_ROOT}/platforms"
-          if [ -d "${PLATFORMS}" ]; then
-            if [ -d "${PLATFORMS}/android-37.0" ] && [ ! -e "${PLATFORMS}/android-37" ]; then
-              ln -sfn "${PLATFORMS}/android-37.0" "${PLATFORMS}/android-37"
-            elif [ -d "${PLATFORMS}/android-37" ] && [ ! -e "${PLATFORMS}/android-37.0" ]; then
-              ln -sfn "${PLATFORMS}/android-37" "${PLATFORMS}/android-37.0"
-            fi
-            echo "Daftar platform:"
-            ls -la "${PLATFORMS}"
+          if [ -d "${PLATFORMS}/android-37.0" ] && [ ! -e "${PLATFORMS}/android-37" ]; then
+            ln -sf "${PLATFORMS}/android-37.0" "${PLATFORMS}/android-37"
           fi
 
-      - name: 5. Siapkan Keystore
+      - name: Prepare Keystore
         run: |
-          mkdir -p ~/.android
           if [ "${{ inputs.build_type }}" == "release" ]; then
             if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ] && [ -n "${{ secrets.STORE_PASSWORD }}" ] && [ -n "${{ secrets.KEY_PASSWORD }}" ]; then
               printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\r\n ' | base64 -d > my-upload-key.jks
               cp -f my-upload-key.jks app/my-upload-key.jks 2>/dev/null || true
             else
-              echo "::error::Build release membutuhkan Secrets: KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD."
+              echo "::error::Release build requires KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD secrets."
               exit 1
             fi
           else
             if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
               tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore || rm -f debug.keystore
             fi
-            if [ ! -f debug.keystore ] || ! keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
-              rm -f debug.keystore
+            if [ ! -f debug.keystore ]; then
               keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
             fi
-            # Salin ke seluruh lokasi yang mungkin dicari Gradle
             cp -f debug.keystore app/debug.keystore 2>/dev/null || true
-            cp -f debug.keystore ~/.android/debug.keystore 2>/dev/null || true
-            cp -f debug.keystore my-upload-key.jks 2>/dev/null || true
-            cp -f debug.keystore app/my-upload-key.jks 2>/dev/null || true
           fi
 
-      - name: 6. Pasang Gradle
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "9.3.1"
 
-      - name: 7. Jalankan Kompilasi APK
+      - name: Build APK with Gradle
         run: |
-          sed -i 's/\r$//' gradlew || true
           chmod +x gradlew
           BUILD_MODE="${{ inputs.build_type || 'debug' }}"
-          
-          # Bersihkan hanya output sebelumnya
-          rm -rf app/build/outputs || true
-          
-          GRADLE_TASK=":app:assembleDebug"
           if [ "$BUILD_MODE" == "release" ]; then
             export KEYSTORE_PATH="${{ github.workspace }}/my-upload-key.jks"
             export STORE_PASSWORD="${{ secrets.STORE_PASSWORD }}"
             export KEY_PASSWORD="${{ secrets.KEY_PASSWORD }}"
-            GRADLE_TASK=":app:assembleRelease"
-          fi
-
-          echo "Memulai kompilasi $GRADLE_TASK..."
-          set -o pipefail
-          ./gradlew $GRADLE_TASK --stacktrace --no-daemon --max-workers=2 2>&1 | tee build.log
-
-      - name: 8. Ringkasan Error jika Gagal
-        if: failure()
-        run: |
-          echo "=================== 100 BARIS TERAKHIR LOG ERROR ==================="
-          tail -n 100 build.log 2>/dev/null || true
-          echo "===================================================================="
-          {
-            echo "### ❌ Detail Kegagalan Kompilasi Gradle"
-            echo "Berikut ringkasan baris error:"
-            echo '```text'
-            grep -B 2 -A 8 -iE 'error:|failed|exception' build.log 2>/dev/null | head -n 40 || tail -n 30 build.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: 9. Cari File APK Hasil Build
-        id: locate-apk
-        run: |
-          APK_PATH="$(find app/build/outputs/apk -type f -name '*.apk' | head -n 1 || true)"
-          if [ -n "$APK_PATH" ] && [ -f "$APK_PATH" ]; then
-            echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
-            SIZE=$(du -h "$APK_PATH" | cut -f1)
-            echo "apk_size=$SIZE" >> "$GITHUB_OUTPUT"
-            {
-              echo "### 🎉 File APK Berhasil Dibuat!"
-              echo "- **Tipe:** \`${{ inputs.build_type || 'debug' }}\`"
-              echo "- **Lokasi:** \`${APK_PATH}\`"
-              echo "- **Ukuran:** ${SIZE}"
-              echo "- Unduh file APK di bagian **Artifacts** di bawah."
-            } >> "$GITHUB_STEP_SUMMARY"
+            ./gradlew :app:assembleRelease --no-daemon
           else
-            echo "::error::File APK tidak ditemukan di app/build/outputs/apk"
-            exit 1
+            ./gradlew :app:assembleDebug --no-daemon
           fi
 
-      - name: 10. Unggah File APK ke Artifacts
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: adzani-${{ inputs.build_type || 'debug' }}-apk
-          path: ${{ steps.locate-apk.outputs.apk_path }}
+          path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14
-
-      - name: 11. Unggah Log Kompilasi (Jika Gagal)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-failure-log
-          path: build.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: 12. Bersihkan Keystore Release
-        if: always() && inputs.build_type == 'release'
-        run: rm -f my-upload-key.jks app/my-upload-key.jks
