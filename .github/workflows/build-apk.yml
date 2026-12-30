@@ -107,6 +107,7 @@ jobs:
           chmod +x gradlew
           BUILD_MODE="${{ inputs.build_type || 'debug' }}"
           
+          rm -rf app/build build .gradle || true
           if [ "$BUILD_MODE" == "release" ]; then
             export KEYSTORE_PATH="${{ github.workspace }}/my-upload-key.jks"
             export STORE_PASSWORD="${{ secrets.STORE_PASSWORD }}"
